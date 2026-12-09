@@ -13,7 +13,13 @@ Proyek **Presensi** sudah dilengkapi wrapper native **Capacitor** (`android/` da
    - `Presensi-Android-APK` → berisi **`Presensi.apk`** (langsung bisa di-install di HP Android).
    - `Presensi-iOS-IPA` → berisi **`Presensi-unsigned.ipa`** (bisa di-install di iPhone via **AltStore** / **Sideloadly**, atau di-sign dengan Apple Developer certificate untuk TestFlight/App Store).
 
-> Jika `server_url` dikosongkan saat build, pengguna tetap bisa mengaturnya langsung dari tombol **Server** di pojok kanan atas aplikasi setelah terpasang.
+Workflow juga menerbitkan file ke GitHub Releases agar pengunjung bisa mengunduh APK dari website tanpa membuka halaman Actions:
+- APK: https://github.com/rakawicaksono/presensisk/releases/latest/download/Presensi.apk
+- IPA unsigned: https://github.com/rakawicaksono/presensisk/releases/latest/download/Presensi-unsigned.ipa
+
+Di Android, tombol **Download APK** di website mengunduh APK tersebut. Di iPhone, gunakan pemasangan PWA lewat Safari; IPA unsigned tidak bisa dipasang langsung dengan mengetuk file di browser.
+
+> URL server default proyek adalah `https://presensisk.site.je`. Nilai `server_url` saat menjalankan workflow akan mengganti default tersebut; pengguna juga bisa mengubahnya dari tombol **Server** setelah aplikasi terpasang.
 
 ## 2. Build `.apk` Secara Lokal di Windows (Opsional)
 

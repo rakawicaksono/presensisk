@@ -104,7 +104,9 @@ const loginClientId = (() => {
   }
   return id;
 })();
+const androidDevice = /android/i.test(navigator.userAgent);
 const iosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const APK_DOWNLOAD_URL = 'https://github.com/rakawicaksono/presensisk/releases/latest/download/Presensi.apk';
 const standaloneApp = () => navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 const savedTheme = localStorage.getItem('theme');
 const applyThemeUI = theme => {
@@ -125,10 +127,16 @@ function toggleTheme() {
 }
 
 window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); installPrompt = e; $('installBtn').classList.remove('hide');
+  e.preventDefault();
+  if (androidDevice) return;
+  installPrompt = e; $('installBtn').classList.remove('hide');
 });
 window.addEventListener('appinstalled', () => { installPrompt = null; $('installBtn').classList.add('hide'); toast('Presensi berhasil dipasang'); });
-if (iosDevice) {
+if (androidDevice) {
+  $('installBtn').classList.remove('hide');
+  $('installBtn').querySelector('span').textContent = 'Download APK';
+  $('installBtn').title = 'Unduh aplikasi Presensi untuk Android';
+} else if (iosDevice) {
   if (standaloneApp()) $('installBtn').classList.add('hide');
   else {
     $('installBtn').classList.remove('hide');
@@ -136,6 +144,10 @@ if (iosDevice) {
   }
 }
 function installApp() {
+  if (androidDevice) {
+    window.location.assign(APK_DOWNLOAD_URL);
+    return;
+  }
   if (iosDevice) {
     if (standaloneApp()) return toast('Presensi sudah terpasang di Layar Utama.');
     const safari = /safari/i.test(navigator.userAgent) && !/(crios|fxios|edgios|opios)/i.test(navigator.userAgent);

@@ -21,6 +21,7 @@ on:
       - "style.css"
       - "app.js"
       - "app-config.js"
+      - "service-worker.js"
       - "capacitor.config.json"
       - "package.json"
       - "android/**"
@@ -121,3 +122,37 @@ jobs:
           name: Presensi-iOS-IPA
           path: Presensi-unsigned.ipa
           retention-days: 30
+
+  publish-release:
+    name: Publish mobile downloads
+    runs-on: ubuntu-latest
+    needs:
+      - build-android
+      - build-ios
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Presensi-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish latest release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view mobile-latest --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create mobile-latest \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Presensi mobile downloads" \
+              --notes "Latest Android APK and unsigned iOS IPA for Presensi."
+          fi
+          gh release upload mobile-latest \
+            release-assets/Presensi.apk \
+            release-assets/Presensi-unsigned.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+          gh release edit mobile-latest --repo "$GITHUB_REPOSITORY" --latest

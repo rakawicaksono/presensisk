@@ -25,7 +25,7 @@ Di hosting, ekspor rekap diunduh sebagai workbook `.xlsx` dengan identitas peser
 
 ## Pasang di HP
 
-- Android: buka alamat HTTPS di Chrome, lalu tekan **Pasang app** atau pilih **Instal aplikasi** dari menu browser.
+- Android: buka alamat HTTPS di Chrome, lalu tekan **Download APK**. Setelah unduhan selesai, buka `Presensi.apk` dan izinkan pemasangan aplikasi dari sumber ini jika diminta.
 - iPhone/iPad: buka alamat HTTPS di Safari, ketuk **Bagikan**, lalu pilih **Tambahkan ke Layar Utama**.
 
 Login, presensi, kamera, dan sinkronisasi data memerlukan koneksi internet ke server.

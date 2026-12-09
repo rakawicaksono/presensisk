@@ -1,4 +1,4 @@
-const CACHE = 'presensi-shell-v66';
+const CACHE = 'presensi-shell-v67';
 // Hanya file kecil yang di-precache. Logo/ikon besar diambil saat dibutuhkan, bukan saat install.
 const SHELL = ['/', '/index.html', '/style.css', '/app-config.js', '/app.js', '/manifest.webmanifest', '/icons/favicon-16.png', '/icons/favicon-32.png', '/icons/favicon-48.png', '/icons/logo-sk-132.png'];
 
