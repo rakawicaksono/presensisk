@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>
+/* mode ringan otomatis: HP / RAM kecil / CPU sedikit / hemat data / koneksi lambat. Paksa: ?lite=1 (ringan) atau ?lite=0 (penuh) */
+(function(){var d=document.documentElement,c=navigator.connection||{},q=location.search.match(/[?&]lite=([01])/),s;
+try{if(q)localStorage.setItem('lite',q[1]);s=localStorage.getItem('lite');}catch(e){}
+var lite=s?s==='1':!!(c.saveData||/2g|3g/.test(c.effectiveType||'')||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||matchMedia('(prefers-reduced-motion: reduce)').matches||(matchMedia('(pointer:coarse)').matches&&innerWidth<820));
+if(lite)d.classList.add('lite');window.__LITE=lite;})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef3ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Presensi">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png?v=sk3">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=sk3">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png?v=sk3">
+<title>Presensi — Ruang Presensi PKL &amp; Magang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"></noscript>
+<link rel="stylesheet" href="style.css?v=numbered-pagination1">
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<div class="w">
+  <header id="topbar" class="topbar">
+    <a class="brand" href="#" aria-label="Presensi beranda">
+      <div class="brand-logo-wrap">
+        <img class="brand-icon" src="/icons/logo-sk-132.png?v=1" width="60" height="60" alt="Logo SK" decoding="async" fetchpriority="high">
+      </div>
+      <span class="brand-copy">
+        <span class="brand-title">presensi<span class="brand-dot">.</span></span>
+        <small>RUANG PRESENSI DIGITAL</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <button id="serverBtn" class="btn l sm hide" type="button" onclick="openServerModal()">Server</button>
+      <button id="installBtn" class="btn l sm hide" type="button" onclick="installApp()">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>Pasang app</span>
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" onclick="toggleTheme()" aria-label="Ganti tema">☾</button>
+      <div id="who" class="user-pill hide">
+        <span id="whoAvatar" class="user-avatar" aria-hidden="true">U</span>
+        <span id="whoName" class="user-name-text"></span>
+        <button class="btn l sm logout-btn" type="button" onclick="logout()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="auth" class="auth-layout hide">
+    <div class="auth-showcase">
+      <div class="showcase-orbit" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3z"/></svg>
+      </div>
+      <span class="eyebrow"><span class="live-dot"></span> PRESENSI PKL &amp; MAGANG</span>
+      <h1>Langkah kecil,<br><span class="grad-text">masa depan besar.</span></h1>
+      <p class="showcase-copy">Catat kehadiran harian dengan verifikasi GPS &amp; kamera, pantau progres magangmu secara real-time, dan tetap selaras dengan SOP perusahaan.</p>
+
+      <div class="hero-preview-stack" aria-hidden="true">
+        <div class="preview-glass preview-main">
+          <div class="preview-top">
+            <span class="preview-badge"><span class="live-dot"></span> WIB · LIVE</span>
+            <span class="preview-chip">Radius GPS Aktif</span>
+          </div>
+          <div class="preview-clock-row">
+            <strong id="heroPreviewClock">08:00:00</strong>
+            <span>Check-in cepat &amp; akurat</span>
+          </div>
+          <div class="preview-bars">
+            <div class="preview-bar-item"><span>Ketepatan</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div></div>
+            <div class="preview-bar-item"><span>Kehadiran</span><div class="bar-track"><div class="bar-fill ok" style="width:98%"></div></div></div>
+          </div>
+        </div>
+        <div class="preview-glass preview-float">
+          <span class="preview-float-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <div>
+            <b>Foto + Cap Lokasi</b>
+            <small>Otomatis terverifikasi</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          </span>
+          <div><b>Jadwal &amp; rekap teratur</b><small>Pantau jam masuk, pulang, dan riwayat bulanan dalam satu layar.</small></div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <div><b>Kamera &amp; filter instan</b><small>Absen foto langsung dari perangkat dengan cap waktu dan GPS.</small></div>
+        </div>
+      </div>
+      <div class="showcase-footer">Dirancang untuk pengalaman kerja &amp; magang yang lebih modern <span aria-hidden="true">✦</span></div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-heading">
+        <span class="auth-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </span>
+        <div>
+          <h2 id="auth-title">Selamat datang!</h2>
+          <p id="auth-subtitle">Masuk untuk melanjutkan aktivitasmu.</p>
+        </div>
+      </div>
+
+      <div id="fl">
+        <p class="form-caption">Masuk sebagai</p>
+        <div class="role-switch" role="group" aria-label="Jenis akun untuk masuk">
+          <button id="loginPeserta" class="role-option active" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Peserta</span>
+          </button>
+          <button id="loginStaff" class="role-option" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Admin / Mentor</span>
+          </button>
+        </div>
+        <label class="field">
+          <span>Username</span>
+          <input id="l_u" placeholder="Masukkan username" autocapitalize="none" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+        </label>
+        <label id="loginPasswordField" class="field hide">
+          <span>Password</span>
+          <span class="password-wrap">
+            <input id="l_p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+            <button type="button" class="reveal-btn" onclick="togglePassword('l_p',this)" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </span>
+        </label>
+        <button id="loginSubmit" class="btn btn-primary btn-wide" type="button" onclick="doLogin()">Masuk <span>→</span></button>
+        <p id="loginHint" class="form-hint">Peserta masuk menggunakan username. Admin dan mentor masuk dengan username serta password.</p>
+        <p class="form-footnote">Peserta belum punya akun? <button type="button" onclick="authTab('r')">Daftar di sini</button></p>
+      </div>
+
+      <div id="fr" class="hide">
+        <p class="form-caption">Daftar akun peserta</p>
+        <label class="field"><span>Nama lengkap</span><input id="r_nama" placeholder="Nama sesuai identitas" autocomplete="name"></label>
+        <div class="field-grid">
+          <label class="field"><span>Username</span><input id="r_u" placeholder="Buat username" autocapitalize="none" autocomplete="username"></label>
+          <label class="field"><span>Status</span><select id="r_status"><option value="PKL">PKL</option><option value="Magang">Magang</option></select></label>
+        </div>
+        <label class="field"><span>Instansi / Sekolah / Kampus</span><input id="r_instansi" placeholder="Nama sekolah atau instansi" autocomplete="organization"></label>
+        <div class="field-grid">
+          <label class="field"><span>Tanggal mulai</span><input id="r_mulai" data-date-dmy type="text" inputmode="numeric" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" autocomplete="off" required></label>
+          <label class="field"><span>Rencana selesai</span><input id="r_selesai" data-date-dmy type="text" inputmode="numeric" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" autocomplete="off"></label>
+        </div>
+        <div class="field">
+          <label for="r_m">Mentor pembimbing</label>
+          <select id="r_m"></select>
+          <p id="r_note" class="form-hint hide">Belum ada mentor. Minta admin menambahkan mentor dulu.</p>
+        </div>
+        <button class="btn btn-primary btn-wide" type="button" onclick="doReg()">Daftar akun <span>→</span></button>
+        <p class="form-hint">Simpan username-mu untuk masuk kembali setelah disetujui.</p>
+        <p class="form-footnote">Sudah punya akun? <button type="button" onclick="authTab('l')">Masuk</button></p>
+      </div>
+      <p class="secure-note"><span aria-hidden="true">✦</span> Akses terenkripsi untuk kegiatan presensi harianmu</p>
+    </div>
+  </section>
+
+  <section id="pes" class="hide">
+    <div class="pes-grid">
+      <div class="pes-sidebar">
+        <div class="card clock">
+          <div class="clock-top">
+            <span class="clock-label"><span class="live-dot"></span> WAKTU INDONESIA BARAT</span>
+            <span id="pesGreeting" class="greeting-pill">Selamat beraktivitas</span>
+          </div>
+          <b id="clk">--:--:--</b>
+          <small id="dt"></small>
+        </div>
+        <div class="card profile-card">
+          <div id="me"></div>
+          <div id="stat" class="status-banner"></div>
+          <div id="pesStepper" class="pes-stepper" aria-label="Alur presensi hari ini"></div>
+        </div>
+      </div>
+
+      <div class="pes-main">
+        <div class="card attendance-card">
+          <div class="attendance-head">
+            <div>
+              <span class="eyebrow">STASIUN PRESENSI</span>
+              <h3>Verifikasi Lokasi &amp; Kamera</h3>
+            </div>
+            <button id="locBtn" class="btn l sm" type="button" onclick="checkLocation(false)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Cek GPS</span>
+            </button>
+          </div>
+
+          <div id="locationStatus" class="location-panel" aria-live="polite">
+            <span class="location-symbol" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <div class="location-copy">
+              <b id="locTitle">Mendeteksi lokasi...</b>
+              <small id="locDetail">Izinkan akses lokasi pada browser agar presensi bisa diverifikasi.</small>
+            </div>
+            <span class="location-pulse" aria-hidden="true"></span>
+          </div>
+
+          <div class="cam">
+            <div class="cam-frame" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="cam-live-badge" id="camBadge"><span class="live-dot"></span> KAMERA</span>
+            <div id="ph" class="cam-placeholder">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Kamera belum aktif</span>
+            </div>
+            <video id="vid" class="hide" autoplay playsinline muted></video>
+            <img id="shot" class="hide" alt="Foto presensi">
+          </div>
+
+          <div class="cam-tools">
+            <button class="btn l" type="button" id="flipCamera" onclick="switchCamera()">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+              <span>Pakai kamera belakang</span>
+            </button>
+            <label class="cam-effect">
+              <span>Filter kamera</span>
+              <select id="photoEffect" onchange="applyCameraEffect()">
+                <option value="normal">Original</option>
+                <option value="fresh">Fresh</option>
+                <option value="glow">Glow</option>
+                <option value="warm">Warm</option>
+                <option value="cool">Cool</option>
+                <option value="vintage">Vintage</option>
+                <option value="drama">Drama</option>
+                <option value="mono">Hitam putih</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-pills" id="filterPills" role="group" aria-label="Pilih cepat filter kamera"></div>
+
+          <div class="row action-snap-row">
+            <button class="btn l btn-capture" id="bsnap" type="button" onclick="snap()" disabled>📷 Menyiapkan kamera...</button>
+          </div>
+          <label class="btn l hide" id="fb" style="display:flex;justify-content:center;margin-top:8px">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Pakai foto dari HP</span>
+            <input type="file" accept="image/*" capture="user" hidden onchange="fromFile(this)">
+          </label>
+
+          <div class="row action-main-row" style="margin-top:12px">
+            <button class="btn g btn-hero" id="bin" type="button" onclick="absen('masuk')" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              <span>Absen masuk</span>
+            </button>
+            <button class="btn btn-primary btn-hero" id="bout" type="button" onclick="absen('pulang')" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Absen pulang</span>
+            </button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn o" type="button" onclick="izin('izin')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>Ajukan Izin</span>
+            </button>
+            <button class="btn o" type="button" onclick="izin('sakit')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>Lapor Sakit</span>
+            </button>
+          </div>
+          <p class="mut helper-copy">Izin lokasi wajib aktif. Kamu tetap bisa presensi di luar area kantor dan status lokasinya akan ditandai otomatis pada cap foto.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="board" class="hide"></section>
+  <section id="sopPanel" class="hide" aria-label="SOP perusahaan"></section>
+</div>
+
+<div id="modal" class="modal hide"><div id="mbox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+if(!window.__LITE){
+  document.write('<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.29/dist/lenis.css">');
+  ['https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js','https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js','https://unpkg.com/lenis@1.3.29/dist/lenis.min.js','https://cdn.jsdelivr.net/npm/motion@14.14.0/dist/motion.js']
+  .forEach(function(u){document.write('<script defer src="'+u+'"><\/script>');});
+}
+</script>
+<script defer src="app-config.js?v=mobile1"></script>
+<script defer src="app.js?v=mobile-cap1"></script>
+</body>
+</html>

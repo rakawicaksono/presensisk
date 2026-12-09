@@ -1,0 +1,123 @@
+name: Build Android APK & iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "URL HTTPS backend Presensi (contoh: https://presensi.domainkamu.com)"
+        required: false
+        default: ""
+        type: string
+      hosted_mode:
+        description: "Muat web langsung dari server_url (aktifkan jika memakai InfinityFree)"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "style.css"
+      - "app.js"
+      - "app-config.js"
+      - "capacitor.config.json"
+      - "package.json"
+      - "android/**"
+      - "ios/**"
+      - ".github/workflows/build-mobile.yml"
+
+jobs:
+  build-android:
+    name: Build Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync web assets to Android
+        env:
+          PRESENSI_SERVER_URL: ${{ inputs.server_url }}
+          CAP_HOSTED_URL: ${{ inputs.hosted_mode && inputs.server_url || '' }}
+        run: npm run cap:sync
+
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK artifact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Presensi.apk
+
+      - name: Upload Presensi.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Presensi-Android-APK
+          path: Presensi.apk
+          retention-days: 30
+
+  build-ios:
+    name: Build iOS (.ipa)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync web assets to iOS
+        env:
+          PRESENSI_SERVER_URL: ${{ inputs.server_url }}
+          CAP_HOSTED_URL: ${{ inputs.hosted_mode && inputs.server_url || '' }}
+        run: npm run cap:sync
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios/App
+        run: pod install --repo-update
+
+      - name: Build unsigned iOS app
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R ios/App/build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -qry Presensi-unsigned.ipa Payload
+
+      - name: Upload Presensi-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Presensi-iOS-IPA
+          path: Presensi-unsigned.ipa
+          retention-days: 30

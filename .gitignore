@@ -1,0 +1,27 @@
+# Local credentials and runtime configuration
+/config.php
+/.env
+/.env.*
+!/.env.example
+
+# Local database files
+/presensi.db
+/presensi.db-shm
+/presensi.db-wal
+*.sqlite
+*.sqlite-*
+*.log
+
+# Uploaded attendance evidence
+/uploads/*
+!/uploads/.gitkeep
+!/uploads/.htaccess
+
+# Node & Capacitor build outputs
+/node_modules/
+/www/
+/android/app/build/
+/android/.gradle/
+/android/local.properties
+/ios/App/Pods/
+/ios/App/build/

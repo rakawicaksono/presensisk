@@ -1,0 +1,42 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]
+RewriteRule (^|/)\.env(?:\..*)?$ - [F,L,NC]
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(self), geolocation=(self)"
+</IfModule>
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Authorization "^(.*)$" HTTP_AUTHORIZATION=$1
+</IfModule>
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^api/?$ api.php?route= [QSA,L]
+RewriteRule ^api/(.*)$ api.php?route=$1 [QSA,L]
+
+<FilesMatch "^(config\.php|db\.php|database\.sql|package\.json|package-lock\.json|capacitor\.config\.json|.*\.(?:sqlite|sqlite3|db|sql|log|bak|old|zip|tar|gz))$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "^(\.env(?:\..*)?|\.git.*|\.gitignore|README\.md|MOBILE_BUILD\.md)$">
+  Require all denied
+</FilesMatch>
+RewriteRule ^(?:android|ios|www|scripts|\.github|node_modules)(?:/|$) - [F,L,NC]
+
+# ---- Performa: kompres teks & atur cache ----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/manifest+json
+  AddType application/manifest+json .webmanifest
+  AddOutputFilterByType DEFLATE application/manifest+json
+</IfModule>
+<IfModule mod_headers.c>
+  # Gambar/ikon/font jarang berubah -> cache lama (ganti ?v= saat file diganti)
+  <FilesMatch "\.(png|jpe?g|webp|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  # HTML/CSS/JS/service worker: selalu cek versi terbaru (304 kalau tidak berubah), jadi update tidak nyangkut
+  <FilesMatch "\.(html|css|js|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
