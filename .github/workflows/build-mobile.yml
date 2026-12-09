@@ -11,7 +11,7 @@ on:
       hosted_mode:
         description: "Muat web langsung dari server_url (aktifkan jika memakai InfinityFree)"
         required: false
-        default: false
+        default: true
         type: boolean
   push:
     branches:
@@ -53,7 +53,7 @@ jobs:
       - name: Sync web assets to Android
         env:
           PRESENSI_SERVER_URL: ${{ inputs.server_url }}
-          CAP_HOSTED_URL: ${{ inputs.hosted_mode && inputs.server_url || '' }}
+          CAP_HOSTED_URL: ${{ (inputs.hosted_mode || github.event_name == 'push') && (inputs.server_url || 'https://presensisk.site.je') || '' }}
         run: npm run cap:sync
 
       - name: Build Android APK
@@ -90,7 +90,7 @@ jobs:
       - name: Sync web assets to iOS
         env:
           PRESENSI_SERVER_URL: ${{ inputs.server_url }}
-          CAP_HOSTED_URL: ${{ inputs.hosted_mode && inputs.server_url || '' }}
+          CAP_HOSTED_URL: ${{ (inputs.hosted_mode || github.event_name == 'push') && (inputs.server_url || 'https://presensisk.site.je') || '' }}
         run: npm run cap:sync
 
       - name: Install CocoaPods dependencies

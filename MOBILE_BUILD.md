@@ -8,7 +8,7 @@ Proyek **Presensi** sudah dilengkapi wrapper native **Capacitor** (`android/` da
 2. Buka tab **Actions** di GitHub, pilih workflow **Build Android APK & iOS IPA**.
 3. Klik **Run workflow**:
    - **server_url**: isi URL HTTPS server tempat backend PHP & MySQL Presensi kamu di-hosting (contoh: `https://presensi.domainkamu.com`).
-   - **hosted_mode**: biarkan `false` untuk hosting standar/VPS/cPanel (atau centang `true` jika memakai hosting gratis seperti InfinityFree yang mewajibkan cookie browser).
+   - **hosted_mode**: untuk `presensisk.site.je`, biarkan `true` karena hosting memakai pemeriksaan cookie browser. Pilih `false` hanya untuk hosting standar/VPS/cPanel yang tidak memerlukannya.
 4. Setelah selesai (~3–5 menit), unduh hasilnya di bagian **Artifacts**:
    - `Presensi-Android-APK` → berisi **`Presensi.apk`** (langsung bisa di-install di HP Android).
    - `Presensi-iOS-IPA` → berisi **`Presensi-unsigned.ipa`** (bisa di-install di iPhone via **AltStore** / **Sideloadly**, atau di-sign dengan Apple Developer certificate untuk TestFlight/App Store).
