@@ -579,14 +579,27 @@ function applyCameraEffect() {
   foto = c.toDataURL('image/jpeg', .6); $('shot').src = foto; $('shot').style.filter = 'none';
 }
 function stamp(x, w, h) {
-  const d = new Date(), tg = d.toLocaleDateString('sv-SE'), scale = Math.min(1.5, Math.max(.75, w / 400));
-  const margin = Math.round(8 * scale), bar = Math.max(42, Math.round(42 * scale));
-  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, h - bar, w, bar); x.fillStyle = '#fff';
-  x.font = `bold ${Math.round(14 * scale)}px sans-serif`;
-  x.fillText(`${U.nama}  |  ${tg} ${d.toTimeString().slice(0, 8)}`, margin, h - Math.round(24 * scale), w - margin * 2);
-  x.font = `${Math.round(12 * scale)}px sans-serif`;
-  const locationStamp = loc ? `${loc.within ? 'Lokasi kantor' : 'Di luar area kantor'} · ${formatDistance(loc.distance)}` : 'Lokasi belum diverifikasi';
-  x.fillText(locationStamp, margin, h - Math.round(7 * scale), w - margin * 2);
+  const d = new Date(), scale = Math.min(1.5, Math.max(.75, w / 400));
+  const margin = Math.round(8 * scale), lineHeight = Math.round(17 * scale), bar = Math.round(88 * scale);
+  const dateStamp = d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' });
+  const timeStamp = d.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const locationStamp = loc
+    ? `${loc.within ? 'Lokasi kantor' : 'Di luar area kantor'} · ${formatDistance(loc.distance)}`
+    : 'Lokasi belum diverifikasi';
+  const coordinateStamp = loc
+    ? `Koordinat: ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)} · akurasi ±${Math.round(loc.accuracy)} m`
+    : 'Koordinat: belum tersedia';
+  const lines = [
+    { text: `${dateStamp} · ${timeStamp}`, size: 14, bold: true },
+    { text: U.nama, size: 13, bold: true },
+    { text: locationStamp, size: 12, bold: false },
+    { text: coordinateStamp, size: 11, bold: false }
+  ];
+  x.fillStyle = 'rgba(0,0,0,.68)'; x.fillRect(0, h - bar, w, bar); x.fillStyle = '#fff';
+  lines.forEach((line, index) => {
+    x.font = `${line.bold ? 'bold ' : ''}${Math.round(line.size * scale)}px sans-serif`;
+    x.fillText(line.text, margin, h - bar + Math.round(20 * scale) + index * lineHeight, w - margin * 2);
+  });
 }
 function capturePhotoSource(source, width, height, mirror) {
   const scale = Math.min(1, 1000 / Math.max(width, height));
@@ -678,11 +691,14 @@ function switchIzinCamera() {
   $('izinFlipButton').textContent = leaveFacing === 'environment' ? 'Pakai kamera belakang' : 'Pakai kamera depan';
   openIzinCamera();
 }
-function captureIzinPhoto() {
+async function captureIzinPhoto() {
   if (!leaveStream) return toast('Kamera belum siap. Coba lagi atau gunakan kamera HP.');
+  $('izinCameraHint').classList.remove('hide');
+  $('izinCameraHint').textContent = 'Memeriksa lokasi dan menyiapkan foto...';
+  await checkLocation(true);
   const video = $('izinVideo'), width = video.videoWidth || 640, height = video.videoHeight || 480;
   const canvas = capturePhotoSource(video, width, height, leaveFacing === 'user');
-  leavePhoto = canvas.toDataURL('image/jpeg', .68);
+  leavePhoto = makeAttendancePhoto(canvas, 'none').toDataURL('image/jpeg', .68);
   $('izinVideo').classList.add('hide'); $('izinCameraShot').src = leavePhoto; $('izinCameraShot').classList.remove('hide');
   $('izinCameraHint').classList.remove('hide'); $('izinCameraHint').textContent = 'Foto kamera siap dilampirkan.';
   $('izinCaptureButton').textContent = 'Ambil ulang';

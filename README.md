@@ -30,6 +30,8 @@ Di hosting, ekspor rekap diunduh sebagai workbook `.xlsx` dengan identitas peser
 
 Login, presensi, kamera, dan sinkronisasi data memerlukan koneksi internet ke server.
 
+Foto absen masuk/pulang serta bukti izin/sakit diberi keterangan tanggal dan waktu WIB, nama peserta, status lokasi, jarak dari kantor, koordinat, dan akurasi GPS.
+
 Radius deteksi lokasi kantor default adalah 5.000 meter. Presensi tetap dapat dilakukan dari luar radius selama izin GPS aktif; sistem menandai statusnya sebagai di luar area kantor. Nilai radius dapat disesuaikan melalui `office_radius` di `config.php` atau variabel environment `OFFICE_RADIUS`.
 
 Antarmuka memakai GSAP ScrollTrigger, Motion, dan Lenis untuk animasi serta smooth scroll. Ketiga pustaka dimuat dari CDN, sehingga animasinya memerlukan koneksi internet; fitur inti tetap memakai animasi CSS sistem saat preferensi reduced motion aktif.
